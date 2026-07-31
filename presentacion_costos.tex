@@ -1,0 +1,134 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{pgfplots}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\pgfplotsset{compat=1.18}
+
+% Tema de la presentación
+\usetheme{Madrid}
+\usecolortheme{default}
+\definecolor{geminiblue}{RGB}{26,115,232}
+\setbeamercolor{structure}{fg=geminiblue}
+
+\title[Análisis de Costos de IA]{Análisis de Costos y Sensibilidad: Implementación de IA}
+\subtitle{Evaluación de Modelos Gemini para Procesamiento de Reportes}
+\author{RISCORP}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+\begin{frame}{Contexto Operativo}
+    \textbf{Estadísticas Operativas Base (Año 2025)}
+    \vspace{0.5cm}
+    \begin{itemize}
+        \item \textbf{Volumen Anual:} 2,278 reportes.
+        \item \textbf{Longitud Promedio:} 98 palabras por reporte.
+        \item \textbf{Estimación de Tokens (Entrada):} $\sim 150$ tokens por reporte (factor 1.5x por palabra).
+        \item \textbf{Estimación de Tokens (Salida):} $\sim 100$ tokens por reporte procesado.
+    \end{itemize}
+    \vspace{0.5cm}
+    \textit{Objetivo:} Determinar el modelo de IA más costo-eficiente que cumpla con los requerimientos operativos sin sobredimensionar el presupuesto.
+\end{frame}
+
+\begin{frame}{Comparativa de Precios (Modelos Seleccionados)}
+    \begin{table}
+        \centering
+        \begin{tabular}{l c c}
+            \toprule
+            \textbf{Modelo Gemini} & \textbf{Costo Entrada} & \textbf{Costo Salida} \\
+            & \textit{(\$/1M tokens)} & \textit{(\$/1M tokens)} \\
+            \midrule
+            3.5 Flash & \$1.50 & \$9.00 \\
+            3.1 Pro (${\leq}200k$) & \$2.00 & \$12.00 \\
+            2.5 Flash & \$0.30 & \$2.50 \\
+            2.5 Flash-Lite & \$0.10 & \$0.40 \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+\begin{frame}{Gasto Anual Estimado (2,278 reportes)}
+    Al aplicar los volúmenes actuales del año (2,278 reportes) a los costos calculados:
+    
+    \vspace{0.5cm}
+    \begin{itemize}
+        \item \textbf{Gemini 3.5 Flash:} $\sim \$2.56$ USD / año
+        \item \textbf{Gemini 3.1 Pro:} $\sim \$3.42$ USD / año
+        \item \textbf{Gemini 2.5 Flash:} $\sim \$0.67$ USD / año
+        \item \textbf{Gemini 2.5 Flash-Lite:} $\sim \$0.12$ USD / año
+    \end{itemize}
+    
+    \vspace{0.5cm}
+    \begin{block}{Conclusión de la Evaluación Base}
+    Debido a que el volumen de texto es relativamente bajo (98 palabras), el impacto financiero directo es mínimo en todos los modelos. \textbf{Gemini 2.5 Flash} se perfila como la mejor opción por su equilibrio entre razonamiento avanzado y costo marginal casi nulo (menos de \$1 dólar anual).
+    \end{block}
+\end{frame}
+
+\begin{frame}{Curva de Sensibilidad: Costo vs Volumen de Reportes}
+    \begin{figure}
+        \centering
+        \begin{tikzpicture}
+            \begin{axis}[
+                width=0.85\textwidth,
+                height=6.5cm,
+                title={Costo Anual de IA según Cantidad de Reportes},
+                xlabel={Cantidad de Reportes al Año},
+                ylabel={Costo Anual Estimado (USD)},
+                xmin=0, xmax=50000,
+                ymin=0, ymax=80,
+                legend pos=north west,
+                grid=both,
+                grid style={line width=.1pt, draw=gray!20},
+                major grid style={line width=.2pt,draw=gray!50},
+                tick label style={font=\footnotesize},
+                scaled x ticks=false,
+                scaled y ticks=false,
+            ]
+            
+            % Gemini 3.1 Pro
+            \addplot[color=red, thick, domain=0:50000] {x * 0.0015};
+            \addlegendentry{3.1 Pro (\$0.0015/rep)}
+            
+            % Gemini 3.5 Flash
+            \addplot[color=orange, thick, domain=0:50000] {x * 0.001125};
+            \addlegendentry{3.5 Flash (\$0.0011/rep)}
+            
+            % Gemini 2.5 Flash
+            \addplot[color=geminiblue, thick, domain=0:50000] {x * 0.000295};
+            \addlegendentry{2.5 Flash (\$0.0003/rep)}
+            
+            % Gemini 2.5 Flash-Lite
+            \addplot[color=green!70!black, thick, domain=0:50000] {x * 0.000055};
+            \addlegendentry{2.5 Flash-Lite (\$0.00005/rep)}
+            
+            % Línea vertical volumen actual
+            \draw[dashed, thick, gray] (axis cs:2278,0) -- (axis cs:2278,80) node[pos=0.5, sloped, above, font=\scriptsize] {Volumen Actual (2,278)};
+            
+            \end{axis}
+        \end{tikzpicture}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Análisis de Escalabilidad}
+    \textbf{¿Qué pasaría si la empresa crece a 50,000 reportes anuales?}
+    \vspace{0.5cm}
+    \begin{itemize}
+        \item El uso de \textbf{Gemini 3.1 Pro} costaría aproximadamente \textbf{\$75.00 USD/año}.
+        \item El uso de \textbf{Gemini 3.5 Flash} costaría aproximadamente \textbf{\$56.25 USD/año}.
+        \item El uso de \textbf{Gemini 2.5 Flash} costaría aproximadamente \textbf{\$14.75 USD/año}.
+        \item El uso de \textbf{Gemini 2.5 Flash-Lite} costaría menos de \textbf{\$3.00 USD/año}.
+    \end{itemize}
+    \vspace{0.5cm}
+    \begin{alertblock}{Recomendación Arquitectónica}
+    La mejor opción es probar inicialmente con \textbf{Gemini 2.5 Flash}, ya que es un modelo capaz de proporcionar respuestas razonables y precisas para este flujo de trabajo. Se recomienda utilizar los modelos más caros (como Gemini 3.5 Flash o Gemini 3.1 Pro) únicamente si se detecta que este modelo está fallando o empieza a dar respuestas que no tienen que ver con lo solicitado.
+    \end{alertblock}
+\end{frame}
+
+\end{document}
